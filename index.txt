@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Lab | Stanford Neurobiology</title>
+<meta name="description" content="The Raymond Lab at Stanford studies the learning rules the brain uses to tune its own circuits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="brandbar"><div class="wrap"><a href="https://www.stanford.edu">Stanford University</a></div></div>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="lab-name" href="index.html"><span>Raymond Lab</span><small>Department of Neurobiology</small></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="people.html">People</a></li>
+        <li><a href="https://raymondlab.stanford.edu/research-overview">Research</a></li>
+        <li><a href="https://raymondlab.stanford.edu/publications-0">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap hero-row">
+    <div class="hero-text">
+      <h1>What are the algorithms the brain uses to learn?</h1>
+      <p class="lede">A fundamental feature of our neural circuits is their plasticity, or ability to change. We study the learning rules that decide which synapses change with experience, and how those changes tune the brain's own performance.</p>
+    </div>
+    <figure class="hero-figure">
+      <img src="https://raymondlab.stanford.edu/sites/g/files/sbiybj26891/files/styles/breakpoint_2xl_2x/public/media/image/l7gcamp.jpg" alt="Fluorescence image of the mouse cerebellar flocculus">
+      <figcaption>The cerebellar flocculus, where we study eye movement learning.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two-col">
+    <div>
+      <h2>Our research</h2>
+      <p>We work in the cerebellum, whose orderly circuit makes it tractable to analyze. In mice we study learned changes in the vestibular control of eye movements: their size and timing, how learning generalizes, and how long memories last.</p>
+      <p>We combine electrophysiology, behavior, computational models and molecular-genetic tools.</p>
+      <p><a class="more" href="https://raymondlab.stanford.edu/research-overview">Read about our research</a></p>
+    </div>
+    <ol class="themes">
+      <li><h3>Synaptic learning rules</h3><p>Which synapses strengthen or weaken in response to their input, and the rules that decide it.</p></li>
+      <li><h3>Circuits and behavior</h3><p>How local plasticity adds up to tune a circuit and the eye movements it controls.</p></li>
+      <li><h3>Brains and algorithms</h3><p>What circuit learning rules can teach machine learning, and how to support learning after injury or disease.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Recent publications</h2>
+    <ul class="pubs">
+      <li><a href="https://doi.org/10.1073/pnas.2406010121">Synaptic weight dynamics underlying memory consolidation: implications for learning rules, circuit organization, and circuit function.</a><span>Bhasin BJ, Raymond JL, Goldman MS. <em>PNAS</em>, 2024.</span></li>
+      <li><a href="https://doi.org/10.7554/eLife.92543">Systemic pharmacological suppression of neural activity reverses learning impairment in a mouse model of Fragile X syndrome.</a><span>Shakhawat AMD, Foltz JG, Nance AB, Bhateja J, Raymond JL. <em>eLife</em>, 2024.</span></li>
+      <li><a href="https://doi.org/10.7554/eLife.84770">Interactions between circuit architecture and plasticity in a closed-loop cerebellar system.</a><span>Payne HL, Raymond JL, Goldman MS. <em>eLife</em>, 2024.</span></li>
+    </ul>
+    <p><a class="more" href="https://raymondlab.stanford.edu/publications-0">All publications</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two-col two-col--photo">
+    <img class="lab-photo" src="https://raymondlab.stanford.edu/sites/g/files/sbiybj26891/files/styles/responsive_large/public/media/image/new_lab_photo_for_the_website-3_0.jpg" alt="Members of the Raymond Lab">
+    <div>
+      <h2>People</h2>
+      <p>Experimental and computational neuroscientists working side by side in the Fairchild Science Building. Our 46 alumni lead labs at MIT and McGill, and work across biotech, data science and medicine.</p>
+      <p><a class="more" href="people.html">Meet the lab</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--last">
+  <div class="wrap">
+    <h2>Join the lab</h2>
+    <p>We welcome inquiries from prospective postdocs, graduate students and undergraduates. [Add who you are recruiting now.]</p>
+    <p><a class="more" href="mailto:jenr@stanford.edu">Email Dr. Raymond</a></p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div>
+      <p class="footer-lab">Raymond Lab</p>
+      <p>Fairchild Science Building, 2nd Floor<br>299 Campus Drive<br>Stanford, CA 94305-5125</p>
+    </div>
+    <div>
+      <p><a href="mailto:jenr@stanford.edu">jenr@stanford.edu</a></p>
+      <p><a href="https://visit.stanford.edu/plan/">Maps and directions</a></p>
+    </div>
+  </div>
+</footer>
+<div class="global-footer">
+  <div class="wrap">
+    <a class="global-logo" href="https://www.stanford.edu">Stanford University</a>
+    <ul>
+      <li><a href="https://www.stanford.edu">Stanford Home</a></li>
+      <li><a href="https://visit.stanford.edu/plan/">Maps &amp; Directions</a></li>
+      <li><a href="https://www.stanford.edu/search/">Search Stanford</a></li>
+      <li><a href="https://emergency.stanford.edu">Emergency Info</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://www.stanford.edu/site/terms/">Terms of Use</a></li>
+      <li><a href="https://www.stanford.edu/site/privacy/">Privacy</a></li>
+      <li><a href="https://uit.stanford.edu/security/copyright-infringement">Copyright</a></li>
+      <li><a href="https://adminguide.stanford.edu/chapter-1/subchapter-5/policy-1-5-4">Trademarks</a></li>
+      <li><a href="https://non-discrimination.stanford.edu/">Non-Discrimination</a></li>
+      <li><a href="https://www.stanford.edu/site/accessibility">Accessibility</a></li>
+    </ul>
+    <p>&copy; Stanford University, Stanford, California 94305.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -20,8 +20,8 @@
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="people.html" aria-current="page">People</a></li>
-        <li><a href="https://raymondlab.stanford.edu/research-overview">Research</a></li>
-        <li><a href="https://raymondlab.stanford.edu/publications-0">Publications</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="publications.html">Publications</a></li>
       </ul>
     </nav>
   </div>

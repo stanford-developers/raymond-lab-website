@@ -87,3 +87,7 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
 .research-figure{margin:0}
 .research-figure img{width:100%;background:#000}
 @media (max-width:820px){.research-row{grid-template-columns:1fr}}
+/* Photos come from one file, so each image needs its own shape */
+.photo--pi{aspect-ratio:1/1}
+.hero-figure img,.research-figure img{aspect-ratio:1022/992}
+.lab-photo{width:100%;aspect-ratio:1267/951}

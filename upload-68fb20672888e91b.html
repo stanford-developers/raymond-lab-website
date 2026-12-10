@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publications | Raymond Lab</title>
+<meta name="description" content="The Raymond Lab at Stanford studies the learning rules the brain uses to tune its own circuits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<style>
+.desk-tools{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin:24px 0 28px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:.95rem;font-weight:600;background:#fff;color:var(--ink);border:0;border-left:1px solid var(--rule);padding:7px 14px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button span{color:var(--muted);font-weight:400;margin-left:4px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button[aria-pressed="true"] span{color:#d5d0c8}
+.paper{background:#fffdf8;color:var(--ink);border:1px solid #e6e0d4;box-shadow:0 1px 2px rgba(46,45,41,.08),0 8px 24px rgba(46,45,41,.08);padding:28px 32px 22px;font-family:var(--serif);display:flex;flex-direction:column}
+.paper-head{display:flex;justify-content:space-between;gap:16px;font-family:var(--sans);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--ink);padding-bottom:6px}
+.paper-journal{font-weight:700;color:var(--ink)}
+.paper-kind{font-family:var(--sans);font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cardinal);margin:18px 0 6px}
+.paper-title{font-size:1.65rem;line-height:1.2;margin:0 0 10px}
+.paper-authors{font-style:italic;color:var(--muted);margin:0 0 16px;font-size:1rem}
+.paper-abstract{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--rule);padding-top:12px}
+.paper-abstract h3{font-family:var(--sans);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.paper-abstract p{margin:0;font-size:.98rem;line-height:1.55;text-align:justify;hyphens:auto}
+.paper-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-top:1px solid var(--rule);margin-top:14px;padding-top:10px;font-family:var(--sans);font-size:.88rem}
+.paper-links a{font-weight:600;margin-right:14px}
+.paper-doi{color:var(--muted);font-size:.8rem;word-break:break-all}
+/* grid: the papers spread out on the table */
+.deck.is-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px}
+.deck.is-grid .paper{padding:16px 18px 14px;height:340px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.deck.is-grid .paper:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 2px 4px rgba(46,45,41,.1),0 14px 30px rgba(46,45,41,.14)}
+.deck.is-grid .paper-head{font-size:.66rem}
+.deck.is-grid .paper-kind{margin:10px 0 4px;font-size:.66rem}
+.deck.is-grid .paper-title{font-size:1.05rem}
+.deck.is-grid .paper-authors{font-size:.8rem;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.deck.is-grid .paper-abstract{overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.deck.is-grid .paper-abstract p{font-size:.72rem;line-height:1.45}
+.deck.is-grid .paper-abstract h3{font-size:.62rem}
+.deck.is-grid .paper-foot{display:none}
+.deck .paper[hidden]{display:none}
+/* stack: one paper on top of the pile */
+.deck.is-stack{position:relative;height:min(76vh,700px);min-height:480px;max-width:760px;margin:0 auto;touch-action:pan-y}
+.deck.is-stack .paper{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;will-change:transform}
+.deck.is-stack .paper[data-pos="gone"]{transform:translate(-115%,30px) rotate(-9deg);opacity:0;pointer-events:none}
+.deck.is-stack .paper[data-pos="0"]{z-index:5}
+.deck.is-stack .paper[data-pos="1"]{z-index:4;transform:translate(7px,8px) rotate(1.2deg)}
+.deck.is-stack .paper[data-pos="2"]{z-index:3;transform:translate(-6px,14px) rotate(-1.4deg)}
+.deck.is-stack .paper[data-pos="3"]{z-index:2;transform:translate(10px,19px) rotate(2deg)}
+.deck.is-stack .paper[data-pos="far"]{z-index:1;transform:translate(10px,19px) rotate(2deg);opacity:0}
+.deck.is-stack .paper:not([data-pos="0"]) .paper-abstract,.deck.is-stack .paper:not([data-pos="0"]) .paper-foot{visibility:hidden}
+.deck.is-stack .paper.dragging{transition:none}
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:24px;margin:36px 0 8px}
+.deck-nav[hidden]{display:none}
+.flip{font:inherit;font-weight:600;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:8px 16px;cursor:pointer;color:var(--ink)}
+.flip:hover{border-color:var(--cardinal);color:var(--cardinal)}
+.flip:disabled{opacity:.4;cursor:default;border-color:var(--rule);color:var(--ink)}
+.deck-count{margin:0;color:var(--muted);min-width:7em;text-align:center}
+.deck-hint{color:var(--muted);font-size:.9rem;text-align:center;margin-top:16px}
+@media (min-width:900px){.deck.is-stack .paper-abstract p{column-count:2;column-gap:28px}}
+@media (max-width:600px){
+ .paper{padding:20px 18px 16px}
+ .paper-title{font-size:1.3rem}
+ .deck.is-stack{height:76vh;min-height:440px}
+ .deck.is-grid{grid-template-columns:1fr 1fr;gap:14px}
+ .deck.is-grid .paper{height:250px;padding:12px}
+ .deck.is-grid .paper-title{font-size:.9rem}
+ .deck.is-grid .paper-head span:last-child{display:none}
+ .deck-nav{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.deck .paper{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="brandbar"><div class="wrap"><a href="https://www.stanford.edu">Stanford University</a></div></div>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="lab-name" href="index.html"><span>Raymond Lab</span><small>Department of Neurobiology</small></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="people.html">People</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="publications.html" aria-current="page">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap page">
+  <h1>Publications</h1>
+  <p class="lede">29 papers from the lab, newest on top. Flip through the stack one paper at a time, or spread them all out on the table.</p>
+  <div class="desk-tools" aria-label="Publication view">
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-filter="all" aria-pressed="true">All <span>29</span></button>
+      <button type="button" data-filter="research" aria-pressed="false">Research <span>24</span></button>
+      <button type="button" data-filter="review" aria-pressed="false">Reviews <span>5</span></button>
+    </div>
+    <div class="seg" role="group" aria-label="Layout">
+      <button type="button" data-view="stack" aria-pressed="false">Stack</button>
+      <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+    </div>
+  </div>
+  <div class="deck is-grid" id="deck" tabindex="-1">
+<article class="paper" data-kind="research" id="paper-1" aria-label="Synaptic weight dynamics underlying memory consolidation: implications for learning rules, circuit organization, and circuit function">
+  <header class="paper-head"><span class="paper-journal">PNAS</span><span>2024 &middot; 121(41):e2406010121</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Synaptic weight dynamics underlying memory consolidation: implications for learning rules, circuit organization, and circuit function</h2>
+  <p class="paper-authors">Bhasin BJ, Raymond JL, Goldman MS</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Systems consolidation is a common feature of learning and memory systems, in which a long-term memory initially stored in one brain region becomes persistently stored in another region. We studied the dynamics of systems consolidation in simple circuit architectures with two sites of plasticity, one in an early-learning and one in a late-learning brain area. We show that the synaptic dynamics of the circuit during consolidation of an analog memory can be understood as a temporal integration process, by which transient changes in activity driven by plasticity in the early-learning area are accumulated into persistent synaptic changes at the late-learning site. This simple principle naturally leads to a speed-accuracy tradeoff in systems consolidation and provides insight into how the circuit mitigates the stability-plasticity dilemma of storing new memories while preserving core features of older ones. Furthermore, it imposes two constraints on the circuit. First, the plasticity rule at the late-learning site must stably support a continuum of possible outputs for a given input. We show that this is readily achieved by heterosynaptic but not standard Hebbian rules. Second, to turn off the consolidation process and prevent erroneous changes at the late-learning site, neural activity in the early-learning area must be reset to its baseline activity. We provide two biologically plausible implementations for this reset that propose functional roles in stabilizing consolidation for core elements of the cerebellar circuit.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1073/pnas.2406010121">Read in PNAS</a> <a href="https://pubmed.ncbi.nlm.nih.gov/39365821/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11474072/">Free full text</a></span><span class="paper-doi">doi:10.1073/pnas.2406010121 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-2" aria-label="Systemic pharmacological suppression of neural activity reverses learning impairment in a mouse model of Fragile X syndrome">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2024 &middot; 12:RP92543</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Systemic pharmacological suppression of neural activity reverses learning impairment in a mouse model of Fragile X syndrome</h2>
+  <p class="paper-authors">Shakhawat, AMD, Foltz JG, Nance AB, Bhateja J, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The enhancement of associative synaptic plasticity often results in impaired rather than enhanced learning. Previously, we proposed that such learning impairments can result from saturation of the plasticity mechanism (Nguyen-Vu et al., 2017), or, more generally, from a history-dependent change in the threshold for plasticity. This hypothesis was based on experimental results from mice lacking two class I major histocompatibility molecules, MHCI H2-K<sup>b</sup> and H2-D<sup>b</sup> (MHCI K<sup>b</sup>D<sup>b-/-</sup>), which have enhanced associative long-term depression at the parallel fiber-Purkinje cell synapses in the cerebellum (PF-Purkinje cell LTD). Here, we extend this work by testing predictions of the threshold metaplasticity hypothesis in a second mouse line with enhanced PF-Purkinje cell LTD, the Fmr1 knockout mouse model of Fragile X syndrome (FXS). Mice lacking Fmr1 gene expression in cerebellar Purkinje cells (L7-Fmr1 KO) were selectively impaired on two oculomotor learning tasks in which PF-Purkinje cell LTD has been implicated, with no impairment on LTD-independent oculomotor learning tasks. Consistent with the threshold metaplasticity hypothesis, behavioral pre-training designed to reverse LTD at the PF-Purkinje cell synapses eliminated the oculomotor learning deficit in the L7-Fmr1 KO mice, as previously reported in MHCI K<sup>b</sup>D<sup>b-/-</sup> mice. In addition, diazepam treatment to suppress neural activity and thereby limit the induction of associative LTD during the pre-training period also eliminated the learning deficits in L7-Fmr1 KO mice. These results support the hypothesis that cerebellar LTD-dependent learning is governed by an experience-dependent sliding threshold for plasticity. An increased threshold for LTD in response to elevated neural activity would tend to oppose firing rate stability, but could serve to stabilize synaptic weights and recently acquired memories. The metaplasticity perspective could inform the development of new clinical approaches for addressing learning impairments in autism and other disorders of the nervous system.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.92543">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/38953282/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11219043/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.92543 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-3" aria-label="Interactions between circuit architecture and plasticity in a closed-loop cerebellar system">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2024 &middot; 13:e84770</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Interactions between circuit architecture and plasticity in a closed-loop cerebellar system</h2>
+  <p class="paper-authors">Payne HL, Raymond JL, Goldman MS</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Determining the sites and directions of plasticity underlying changes in neural activity and behavior is critical for understanding mechanisms of learning. Identifying such plasticity from neural recording data can be challenging due to feedback pathways that impede reasoning about cause and effect. We studied interactions between feedback, neural activity, and plasticity in the context of a closed-loop motor learning task for which there is disagreement about the loci and directions of plasticity: vestibulo-ocular reflex learning. We constructed a set of circuit models that differed in the strength of their recurrent feedback, from no feedback to very strong feedback. Despite these differences, each model successfully fit a large set of neural and behavioral data. However, the patterns of plasticity predicted by the models fundamentally differed, with the direction of plasticity at a key site changing from depression to potentiation as feedback strength increased. Guided by our analysis, we suggest how such models can be experimentally disambiguated. Our results address a long-standing debate regarding cerebellum-dependent motor learning, suggesting a reconciliation in which learning-related changes in the strength of synaptic inputs to Purkinje cells are compatible with seemingly oppositely directed changes in Purkinje cell spiking activity. More broadly, these results demonstrate how changes in neural activity over learning can appear to contradict the sign of the underlying plasticity when either internal feedback or feedback through the environment is present.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.84770">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/38451856/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10919899/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.84770 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="preprint" id="paper-4" aria-label="Experience alters the timing rules governing synaptic plasticity and learning">
+  <header class="paper-head"><span class="paper-journal">bioRxiv</span><span>2022</span></header>
+  <p class="paper-kind">Preprint</p>
+  <h2 class="paper-title">Experience alters the timing rules governing synaptic plasticity and learning</h2>
+  <p class="paper-authors">Jayabal S, Bhasin BJ, Kounga M, DiSanto J, Suvrathan A, Goldman MS, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The brain learns about the statistical relationships between events in the world through associative synaptic plasticity, controlled by the timing between neural events. Here, we show that experience can dramatically alter the timing rules governing associative plasticity and learning. In normally reared mice, the timing requirements for short- and long-term associative plasticity at synapses in the oculomotor cerebellum are precisely matched to the 120 ms delay for visual feedback to the circuit about behavioral errors. This specialization of the plasticity rules for the constraints of a particular circuit and learning task is acquired through experience. In dark-reared mice that never experienced visual feedback about oculomotor errors, synapses defaulted to a coincidence-based plasticity rule, with a corresponding delay in the timing of learned eye movements. This temporal metaplasticity persists into adulthood; when mice reared normally from birth were moved to dark housing as adults, the task-specific timing requirements for plasticity and the temporal accuracy of learning were lost and then re-established when visual experience was restored. Computational modeling suggests two general classes of biologically plausible mechanisms, each with multiple possible implementations, that can tune plasticity to distinct features of the statistics of neural activity. Temporal metaplasticity provides a potentially general mechanism for experience-dependent improvement in the way a circuit solves the &quot;temporal credit assignment problem&quot; inherent in most learning tasks, thereby providing a candidate synaptic mechanism for meta-learning.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1101/2022.11.28.518128">Read in bioRxiv</a></span><span class="paper-doi">doi:10.1101/2022.11.28.518128 &middot; abstract via bioRxiv</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-5" aria-label="Mouse entorhinal cortex encodes a diverse repertoire of self-motion signals">
+  <header class="paper-head"><span class="paper-journal">Nature Communications</span><span>2021 &middot; 12(1):671</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Mouse entorhinal cortex encodes a diverse repertoire of self-motion signals</h2>
+  <p class="paper-authors">Mallory C, Hardcastle K, Campbell MG, Attinger A, Low IIC, Raymond JL, Giocomo L</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Neural circuits generate representations of the external world from multiple information streams. The navigation system provides an exceptional lens through which we may gain insights about how such computations are implemented. Neural circuits in the medial temporal lobe construct a map-like representation of space that supports navigation. This computation integrates multiple sensory cues, and, in addition, is thought to require cues related to the individual&#x27;s movement through the environment. Here, we identify multiple self-motion signals, related to the position and velocity of the head and eyes, encoded by neurons in a key node of the navigation circuitry of mice, the medial entorhinal cortex (MEC). The representation of these signals is highly integrated with other cues in individual neurons. Such information could be used to compute the allocentric location of landmarks from visual cues and to generate internal representations of space.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1038/s41467-021-20936-8">Read in Nature Communications</a> <a href="https://pubmed.ncbi.nlm.nih.gov/33510164/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7844029/">Free full text</a></span><span class="paper-doi">doi:10.1038/s41467-021-20936-8 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-6" aria-label="Population calcium responses of Purkinje cells in the oculomotor cerebellum driven by nonvisual input">
+  <header class="paper-head"><span class="paper-journal">Journal of Neurophysiology</span><span>2021 &middot; 126(4):1391-1402</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Population calcium responses of Purkinje cells in the oculomotor cerebellum driven by nonvisual input</h2>
+  <p class="paper-authors">Fanning AS, Shakhawat AM, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The climbing fiber input to the cerebellum conveys instructive signals that can induce synaptic plasticity and learning by triggering complex spikes accompanied by large calcium transients in Purkinje cells. In the cerebellar flocculus, which supports oculomotor learning, complex spikes are driven by image motion on the retina, which could indicate an oculomotor error. In the same neurons, complex spikes also can be driven by nonvisual signals. It has been shown that the calcium transients accompanying each complex spike can vary in amplitude, even within a given cell, therefore, we compared the calcium responses associated with the visual and nonvisual inputs to floccular Purkinje cells. The calcium indicator GCaMP6f was selectively expressed in Purkinje cells, and fiber photometry was used to record the calcium responses from a population of Purkinje cells in the flocculus of awake behaving mice. During visual (optokinetic) stimuli and pairing of vestibular and visual stimuli, the calcium level increased during contraversive retinal image motion. During performance of the vestibulo-ocular reflex in the dark, calcium increased during contraversive head rotation and the associated ipsiverse eye movements. The amplitude of this nonvisual calcium response was comparable to that during conditions with retinal image motion present that induce oculomotor learning. Thus, population calcium responses of Purkinje cells in the cerebellar flocculus to visual and nonvisual input are similar to what has been reported previously for complex spikes, suggesting that multimodal instructive signals control the synaptic plasticity supporting oculomotor learning.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1152/jn.00715.2020">Read in Journal of Neurophysiology</a> <a href="https://pubmed.ncbi.nlm.nih.gov/34346783/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8560417/">Free full text</a></span><span class="paper-doi">doi:10.1152/jn.00715.2020 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="review" id="paper-7" aria-label="Diversity and dynamism in the cerebellum">
+  <header class="paper-head"><span class="paper-journal">Nature Neuroscience</span><span>2021 &middot; 24(2):160-167</span></header>
+  <p class="paper-kind">Review</p>
+  <h2 class="paper-title">Diversity and dynamism in the cerebellum</h2>
+  <p class="paper-authors">De Zeeuw CI, Lisberger SG, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The past several years have brought revelations and paradigm shifts in research on the cerebellum. Historically viewed as a simple sensorimotor controller with homogeneous architecture, the cerebellum is increasingly implicated in cognitive functions. It possesses an impressive diversity of molecular, cellular and circuit mechanisms, embedded in a dynamic, recurrent circuit architecture. Recent insights about the diversity and dynamism of the cerebellum provide a roadmap for the next decade of cerebellar research, challenging some old concepts, reinvigorating others and defining major new research directions.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1038/s41593-020-00754-9">Read in Nature Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/33288911/">PubMed</a></span><span class="paper-doi">doi:10.1038/s41593-020-00754-9 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-8" aria-label="Cerebellar Purkinje cells control eye movements with a rapid rate code that is invariant to spike irregularity">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2019 &middot; 8:e37102</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Cerebellar Purkinje cells control eye movements with a rapid rate code that is invariant to spike irregularity</h2>
+  <p class="paper-authors">Payne HL, French RL, Guo CC, Nguyen-Vu TB, Manninen T, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The rate and temporal pattern of neural spiking each have the potential to influence computation. In the cerebellum, it has been hypothesized that the irregularity of interspike intervals in Purkinje cells affects their ability to transmit information to downstream neurons. Accordingly, during oculomotor behavior in mice and rhesus monkeys, mean irregularity of Purkinje cell spiking varied with mean eye velocity. However, moment-to-moment variations revealed a tight correlation between eye velocity and spike rate, with no additional information conveyed by spike irregularity. Moreover, when spike rate and irregularity were independently controlled using optogenetic stimulation, the eye movements elicited were well-described by a linear population rate code with 3-5 ms temporal precision. Biophysical and random-walk models identified biologically realistic parameter ranges that determine whether spike irregularity influences responses downstream. The results demonstrate cerebellar control of movements through a remarkably rapid rate code, with no evidence for an additional contribution of spike irregularity.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.37102">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/31050648/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6499540/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.37102 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="review" id="paper-9" aria-label="Depressed by Learning-Heterogeneity of the Plasticity Rules at Parallel Fiber Synapses onto Purkinje Cells">
+  <header class="paper-head"><span class="paper-journal">Cerebellum</span><span>2018 &middot; 17(6):747-755</span></header>
+  <p class="paper-kind">Review</p>
+  <h2 class="paper-title">Depressed by Learning-Heterogeneity of the Plasticity Rules at Parallel Fiber Synapses onto Purkinje Cells</h2>
+  <p class="paper-authors">Suvrathan A, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Climbing fiber-driven long-term depression (LTD) of parallel fiber synapses onto cerebellar Purkinje cells has long been investigated as a putative mechanism of motor learning. We recently discovered that the rules governing the induction of LTD at these synapses vary across different regions of the cerebellum. Here, we discuss the design of LTD induction protocols in light of this heterogeneity in plasticity rules. The analytical advantages of the cerebellum provide an opportunity to develop a deeper understanding of how the specific plasticity rules at synapses support the implementation of learning.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1007/s12311-018-0968-8">Read in Cerebellum</a> <a href="https://pubmed.ncbi.nlm.nih.gov/30069835/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550343/">Free full text</a></span><span class="paper-doi">doi:10.1007/s12311-018-0968-8 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="review" id="paper-10" aria-label="Computational Principles of Supervised Learning in the Cerebellum">
+  <header class="paper-head"><span class="paper-journal">Annual Reviews of Neuroscience</span><span>2018 &middot; 41:233-253</span></header>
+  <p class="paper-kind">Review</p>
+  <h2 class="paper-title">Computational Principles of Supervised Learning in the Cerebellum</h2>
+  <p class="paper-authors">Raymond JL, Medina JF</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Supervised learning plays a key role in the operation of many biological and artificial neural networks. Analysis of the computations underlying supervised learning is facilitated by the relatively simple and uniform architecture of the cerebellum, a brain area that supports numerous motor, sensory, and cognitive functions. We highlight recent discoveries indicating that the cerebellum implements supervised learning using the following organizational principles: (a) extensive preprocessing of input representations (i.e., feature engineering), (b) massively recurrent circuit architecture, (c) linear input-output computations, (d) sophisticated instructive signals that can be regulated and are predictive, (e) adaptive mechanisms of plasticity with multiple timescales, and (f) task-specific hardware specializations. The principles emerging from studies of the cerebellum have striking parallels with those in other brain areas and in artificial neural networks, as well as some notable differences, which can inform future research on supervised learning and inspire next-generation machine-based algorithms.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1146/annurev-neuro-080317-061948">Read in Annual Reviews of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/29986160/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6056176/">Free full text</a></span><span class="paper-doi">doi:10.1146/annurev-neuro-080317-061948 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-11" aria-label="Magnetic eye tracking in mice">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2017 &middot; 6:e29222</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Magnetic eye tracking in mice</h2>
+  <p class="paper-authors">Payne HL, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Eye movements provide insights about a wide range of brain functions, from sensorimotor integration to cognition; hence, the measurement of eye movements is an important tool in neuroscience research. We describe a method, based on magnetic sensing, for measuring eye movements in head-fixed and freely moving mice. A small magnet was surgically implanted on the eye, and changes in the magnet angle as the eye rotated were detected by a magnetic field sensor. Systematic testing demonstrated high resolution measurements of eye position of &amp;lt;0.1°. Magnetic eye tracking offers several advantages over the well-established eye coil and video-oculography methods. Most notably, it provides the first method for reliable, high-resolution measurement of eye movements in freely moving mice, revealing increased eye movements and altered binocular coordination compared to head-fixed mice. Overall, magnetic eye tracking provides a lightweight, inexpensive, easily implemented, and high-resolution method suitable for a wide range of applications.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.29222">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/28872455/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5584990/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.29222 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-12" aria-label="A saturation hypothesis to explain both enhanced and impaired learning with enhanced plasticity">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2017 &middot; 6:e20147</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">A saturation hypothesis to explain both enhanced and impaired learning with enhanced plasticity</h2>
+  <p class="paper-authors">Nguyen-Vu TB, Zhao GQ, Lahiri S, Kimpo RR, Lee H, Ganguli S, Shatz CJ, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Across many studies, animals with enhanced synaptic plasticity exhibit either enhanced or impaired learning, raising a conceptual puzzle: how enhanced plasticity can yield opposite learning outcomes? Here, we show that the recent history of experience can determine whether mice with enhanced plasticity exhibit enhanced or impaired learning in response to the same training. Mice with enhanced cerebellar LTD, due to double knockout (DKO) of MHCI H2-K<sup>b</sup>/H2-D<sup>b</sup> (K<sup>b</sup>D<sup>b-/-</sup>), exhibited oculomotor learning deficits. However, the same mice exhibited enhanced learning after appropriate pre-training. Theoretical analysis revealed that synapses with history-dependent learning rules could recapitulate the data, and suggested that saturation may be a key factor limiting the ability of enhanced plasticity to enhance learning. Optogenetic stimulation designed to saturate LTD produced the same impairment in WT as observed in DKO mice. Overall, our results suggest that the recent history of activity and the threshold for synaptic plasticity conspire to effect divergent learning outcomes.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.20147">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/28234229/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5386593/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.20147 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-13" aria-label="Timing Rules for Synaptic Plasticity Matched to Behavioral Function">
+  <header class="paper-head"><span class="paper-journal">Neuron</span><span>2016 &middot; 92(5):959-967</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Timing Rules for Synaptic Plasticity Matched to Behavioral Function</h2>
+  <p class="paper-authors">Suvrathan A, Payne HL, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>It is widely assumed that the complexity of neural circuits enables them to implement diverse learning tasks using just a few generic forms of synaptic plasticity. In contrast, we report that synaptic plasticity can itself be precisely tuned to the requirements of a learning task. We found that the rules for induction of long-term and single-trial plasticity at parallel fiber-to-Purkinje cell synapses vary across cerebellar regions. In the flocculus, associative plasticity in vitro and in vivo is narrowly tuned for an interval of ∼120 ms, which compensates for the specific processing delay for error signals to reach the flocculus during oculomotor learning. In the vermis, which supports a range of behavioral functions, plasticity is induced by a range of intervals, with individual cells tuned for different intervals. Thus, plasticity at a single, anatomically defined type of synapse can have properties that vary in a way that is precisely matched to function.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1016/j.neuron.2016.10.022">Read in Neuron</a> <a href="https://pubmed.ncbi.nlm.nih.gov/27839999/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5165237/">Free full text</a></span><span class="paper-doi">doi:10.1016/j.neuron.2016.10.022 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-14" aria-label="Purkinje cell responses during visually and vestibularly driven smooth eye movements in mice">
+  <header class="paper-head"><span class="paper-journal">Brain and Behavior</span><span>2015 &middot; 5(3):e00310</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Purkinje cell responses during visually and vestibularly driven smooth eye movements in mice</h2>
+  <p class="paper-authors">Katoh A, Shin SL, Kimpo RR, Rinaldi JM, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Introduction: An essential complement to molecular-genetic approaches for analyzing the function of the oculomotor circuitry in mice is an understanding of sensory and motor signal processing in the circuit. Although there has been extensive analysis of the signals carried by neurons in the oculomotor circuits of species, such as monkeys, rabbits and goldfish, relatively little in vivo physiology has been done in the oculomotor circuitry of mice. We analyzed the contribution of vestibular and nonvestibular signals to the responses of individual Purkinje cells in the cerebellar flocculus of mice.
+Methods: We recorded Purkinje cells in the cerebellar flocculus of C57BL/6 mice during eye movement responses to vestibular and visual stimulation.
+Results: As in other species, most individual Purkinje cells in mice carried both vestibular and nonvestibular signals, and the most common response across cells was an increase in firing in response to ipsiversive eye movement or ipsiversive head movement. When both the head and eyes were moving, the Purkinje cell responses were approximated as a linear summation of head and eye velocity inputs. Unlike other species, floccular Purkinje cells in mice were considerably more sensitive to eye velocity than head velocity.
+Conclusions: The signal content of Purkinje cells in the cerebellar flocculus of mice was qualitatively similar to that in other species. However, the eye velocity sensitivity was higher than in other species, which may reflect a tuning to the smaller range of eye velocities in mice.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1002/brb3.310">Read in Brain and Behavior</a> <a href="https://pubmed.ncbi.nlm.nih.gov/25642393/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4309896/">Free full text</a></span><span class="paper-doi">doi:10.1002/brb3.310 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-15" aria-label="Signals and learning rules guiding oculomotor plasticity">
+  <header class="paper-head"><span class="paper-journal">Journal of Neuroscience</span><span>2014 &middot; 34(32):10635-44</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Signals and learning rules guiding oculomotor plasticity</h2>
+  <p class="paper-authors">Shin SL, Zhao GQ, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The learning of motor skills is thought to occur largely through trial and error; however, the error signals and rules controlling the induction of motor learning have not been fully elucidated. We evaluated the learning rules that translate the sensory and motor cues available during training into learned changes in the gain and phase of the vestibulo-ocular reflex (VOR) of mice. Contrary to previous theories, neither the phase of retinal image motion relative to head motion nor the phase of retinal image motion relative to eye movement could consistently predict the direction of the learned change in the gain of the VOR across all training conditions tested. Instead, the phase of the gaze movement relative to head motion during training was the best predictor of whether learning would increase or decrease the gain of the VOR. Learned changes in the phase of the VOR were best predicted by a different cue--the phase of the eye movement relative to head motion during training. These results provide new constraints on the neural mechanisms implementing the adaptive calibration of the VOR by cerebellum-dependent motor learning.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1523/JNEUROSCI.4510-12.2014">Read in Journal of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/25100597/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4122799/">Free full text</a></span><span class="paper-doi">doi:10.1523/JNEUROSCI.4510-12.2014 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-16" aria-label="Cerebellar encoding of multiple candidate error cues in the service of motor learning">
+  <header class="paper-head"><span class="paper-journal">Journal of Neuroscience</span><span>2014 &middot; 34(30):9880-90</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Cerebellar encoding of multiple candidate error cues in the service of motor learning</h2>
+  <p class="paper-authors">Guo CC, Ke MC, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>For learning to occur through trial and error, the nervous system must effectively detect and encode performance errors. To examine this process, we designed a set of oculomotor learning tasks with more than one visual object providing potential error cues, as would occur in a natural visual scene. A task-relevant visual target and a task-irrelevant visual background both influenced vestibulo-ocular reflex learning in rhesus monkeys. Thus, motor learning does not identify a single error cue based on behavioral relevance, but can be simultaneously influenced by more than one cue. Moreover, the relative weighting of the different cues could vary. If the speed of the visual target&#x27;s motion on the retina was low (≪1°/s), background motion dominated learning, but if target speed was high, the effects of the background were suppressed. The target and background motion had similar, nonlinear effects on the putative neural instructive signals carried by cerebellar climbing fibers, but with a stronger influence of the background on the climbing fibers than on learning. In contrast, putative neural instructive signals carried by the simple spikes of Purkinje cells were influenced solely by the motion of the visual target. Because they are influenced by different cues during training, joint control of learning by the climbing fibers and Purkinje cells may expand the learning capacity of the cerebellar circuit.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1523/JNEUROSCI.5114-13.2014">Read in Journal of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/25057191/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4107405/">Free full text</a></span><span class="paper-doi">doi:10.1523/JNEUROSCI.5114-13.2014 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-17" aria-label="Gating of neural error signals during motor learning">
+  <header class="paper-head"><span class="paper-journal">eLife</span><span>2014 &middot; 3:e02076</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Gating of neural error signals during motor learning</h2>
+  <p class="paper-authors">Kimpo RR, Rinaldi JM, Kim CK, Payne HL, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Cerebellar climbing fiber activity encodes performance errors during many motor learning tasks, but the role of these error signals in learning has been controversial. We compared two motor learning paradigms that elicited equally robust putative error signals in the same climbing fibers: learned increases and decreases in the gain of the vestibulo-ocular reflex (VOR). During VOR-increase training, climbing fiber activity on one trial predicted changes in cerebellar output on the next trial, and optogenetic activation of climbing fibers to mimic their encoding of performance errors was sufficient to implant a motor memory. In contrast, during VOR-decrease training, there was no trial-by-trial correlation between climbing fiber activity and changes in cerebellar output, and climbing fiber activation did not induce VOR-decrease learning. Our data suggest that the ability of climbing fibers to induce plasticity can be dynamically gated in vivo, even under conditions where climbing fibers are robustly activated by performance errors.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.7554/eLife.02076">Read in eLife</a> <a href="https://pubmed.ncbi.nlm.nih.gov/24755290/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3989583/">Free full text</a></span><span class="paper-doi">doi:10.7554/eLife.02076 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-18" aria-label="Cerebellar Purkinje cell activity drives motor learning">
+  <header class="paper-head"><span class="paper-journal">Nature Neuroscience</span><span>2013 &middot; 16(12):1734-6</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Cerebellar Purkinje cell activity drives motor learning</h2>
+  <p class="paper-authors">Nguyen-Vu TD, Kimpo RR, Rinaldi JM, Kohli A, Zeng H, Deisseroth K, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The climbing fiber input to the cerebellar cortex is thought to provide instructive signals that drive the induction of motor skill learning. We found that optogenetic activation of Purkinje cells, the sole output neurons of the cerebellar cortex, can also drive motor learning in mice. This dual control over the induction of learning by climbing fibers and Purkinje cells can expand the learning capacity of motor circuits.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1038/nn.3576">Read in Nature Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/24162651/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3966616/">Free full text</a></span><span class="paper-doi">doi:10.1038/nn.3576 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-19" aria-label="Motor learning reduces eye movement variability through reweighting of sensory inputs">
+  <header class="paper-head"><span class="paper-journal">Journal of Neuroscience</span><span>2010 &middot; 30(48):16241-8</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Motor learning reduces eye movement variability through reweighting of sensory inputs</h2>
+  <p class="paper-authors">Guo CC, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Motor learning can improve both the accuracy and precision of motor performance. We analyzed changes in the average trajectory and the variability of smooth eye movements during motor learning in rhesus monkeys. Training with a compound visual-vestibular stimulus could reduce the variability of the eye movement responses without altering the average responses. This improvement of eye movement precision was achieved by shifting the reliance of the movements from a more variable, visual signaling pathway to a less variable, vestibular signaling pathway. Thus, cerebellum-dependent motor learning can improve the precision of movements by reweighting sensory inputs with different variability.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1523/JNEUROSCI.3569-10.2010">Read in Journal of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/21123570/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3064501/">Free full text</a></span><span class="paper-doi">doi:10.1523/JNEUROSCI.3569-10.2010 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-20" aria-label="Elimination of climbing fiber instructive signals during motor learning">
+  <header class="paper-head"><span class="paper-journal">Nature Neuroscience</span><span>2009 &middot; 12(9):1171-9</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Elimination of climbing fiber instructive signals during motor learning</h2>
+  <p class="paper-authors">Ke MC, Guo CC, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The climbing fiber input to the cerebellum from the inferior olive is thought to act as a teacher whose activity controls the induction of motor learning. We designed training conditions that did not elicit instructive signals in the climbing fibers, but nevertheless induced robust and consistent motor learning in the vestibulo-ocular reflex of rhesus monkeys. Our results indicate that instructive signals in the climbing fibers are not necessary for cerebellum-dependent learning. Instead, instructive signals carried by either the climbing fibers or Purkinje cell simple spikes may be sufficient to induce motor learning, with additive effects occurring when both instructive signals are present during training.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1038/nn.2366">Read in Nature Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/19684593/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3864777/">Free full text</a></span><span class="paper-doi">doi:10.1038/nn.2366 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-21" aria-label="Disruption of learned timing in P/Q calcium channel mutants">
+  <header class="paper-head"><span class="paper-journal">PLoS ONE</span><span>2008 &middot; 3(11):e3635</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Disruption of learned timing in P/Q calcium channel mutants</h2>
+  <p class="paper-authors">Katoh A, Chapman PJ, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>To optimize motor performance, both the amplitude and temporal properties of movements should be modifiable by motor learning. Here we report that the modification of movement timing is highly dependent on signaling through P/Q-type voltage-dependent calcium channels. Two lines of mutant mice heterozygous for P/Q-type voltage-dependent calcium channels exhibited impaired plasticity of eye movement timing, but relatively intact plasticity of movement amplitude during motor learning in the vestibulo-ocular reflex. The results thus demonstrate a distinction between the molecular signaling pathways regulating the timing versus amplitude of movements.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1371/journal.pone.0003635">Read in PLoS ONE</a> <a href="https://pubmed.ncbi.nlm.nih.gov/18982062/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2572847/">Free full text</a></span><span class="paper-doi">doi:10.1371/journal.pone.0003635 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-22" aria-label="Impaired motor learning in the vestibulo-ocular reflex in mice with multiple climbing fiber input to cerebellar Purkinje cells">
+  <header class="paper-head"><span class="paper-journal">Journal of Neuroscience</span><span>2007 &middot; 27(21):5672-82</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Impaired motor learning in the vestibulo-ocular reflex in mice with multiple climbing fiber input to cerebellar Purkinje cells</h2>
+  <p class="paper-authors">Kimpo RR, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>A unique feature of the cerebellar architecture is that Purkinje cells in the cerebellar cortex each receive input from a single climbing fiber. In mice deficient in the gamma isoform of protein kinase C (PKCgamma-/- mice), this normal architecture is disrupted so that individual Purkinje cells receive input from multiple climbing fibers. These mice have no other known abnormalities in the cerebellar circuit. Here, we show that PKCgamma-/- mice are profoundly impaired in vestibulo-ocular reflex (VOR) motor learning. The PKCgamma-/- mice exhibited no adaptive increases or decreases in VOR gain at training frequencies of 2 or 0.5 Hz. This impairment was present across a broad range of peak retinal slip speeds during training. We compare the results for VOR motor learning with previous studies of the performance of PKCgamma-/- mice on other cerebellum-dependent learning tasks. Together, the results suggest that single climbing fiber innervation of Purkinje cells is critical for some, but not all, forms of cerebellum-dependent learning, and this may depend on the region of the cerebellum involved, the organization of the relevant neural circuits downstream of the cerebellar cortex, as well as the timing requirements of the learning task.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1523/JNEUROSCI.0801-07.2007">Read in Journal of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/17522312/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6672772/">Free full text</a></span><span class="paper-doi">doi:10.1523/JNEUROSCI.0801-07.2007 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-23" aria-label="Motor deficits in homozygous and heterozygous p/q-type calcium channel mutants">
+  <header class="paper-head"><span class="paper-journal">Journal of Neurophysiology</span><span>2007 &middot; 97(2):1280-7</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Motor deficits in homozygous and heterozygous p/q-type calcium channel mutants</h2>
+  <p class="paper-authors">Katoh A, Jindal JA, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>P/Q-type voltage-dependent Ca(2+) channels (VDCCs) are highly expressed in the cerebellum, and mutations of these channels are associated with disrupted motor function. Several allelic variants of the alpha1A pore-forming subunit of P/Q-type VDCCs have been described, and mice homozygous for these mutations exhibit gait ataxia, as do alpha1A knockout mice. Here we report that heterozygous alpha1A mutants also have a motor phenotype. Mice heterozygous for the leaner and alpha1A knockout mutations exhibit impaired motor learning in the vestibulo-ocular reflex (VOR), suggesting that subtle disruption of P/Q Ca(2+) currents is sufficient to disrupt motor function. Basal VOR and optokinetic reflex performance were normal in the heterozygotes but severely impaired in the leaner and alpha1A knockout homozygotes.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1152/jn.00322.2006">Read in Journal of Neurophysiology</a> <a href="https://pubmed.ncbi.nlm.nih.gov/17005620/">PubMed</a></span><span class="paper-doi">doi:10.1152/jn.00322.2006 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-24" aria-label="Selective engagement of plasticity mechanisms for motor memory storage">
+  <header class="paper-head"><span class="paper-journal">Neuron</span><span>2006 &middot; 51(6):823-34</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Selective engagement of plasticity mechanisms for motor memory storage</h2>
+  <p class="paper-authors">Boyden ES, Katoh A, Pyle JL, Chatila TA, Tsien RW, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The number and diversity of plasticity mechanisms in the brain raises a central question: does a neural circuit store all memories by stereotyped application of the available plasticity mechanisms, or can subsets of these mechanisms be selectively engaged for specific memories? The uniform architecture of the cerebellum has inspired the idea that plasticity mechanisms like cerebellar long-term depression (LTD) contribute universally to memory storage. To test this idea, we investigated a set of closely related, cerebellum-dependent motor memories. In mutant mice lacking Ca(2+)/calmodulin-dependent protein kinase IV (CaMKIV), the maintenance of cerebellar LTD is abolished. Although memory for an increase in the gain of the vestibulo-ocular reflex (VOR) induced with high-frequency stimuli was impaired in these mice, memories for decreases in VOR gain and increases in gain induced with low-frequency stimuli were intact. Thus, a particular plasticity mechanism need not support all cerebellum-dependent memories, but can be engaged selectively according to the parameters of training.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1016/j.neuron.2006.08.026">Read in Neuron</a> <a href="https://pubmed.ncbi.nlm.nih.gov/16982426/">PubMed</a></span><span class="paper-doi">doi:10.1016/j.neuron.2006.08.026 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-25" aria-label="Distinct patterns of stimulus generalization of increases and decreases in VOR gain">
+  <header class="paper-head"><span class="paper-journal">Journal of Neurophysiology</span><span>2005 &middot; 94(5):3092-100</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Distinct patterns of stimulus generalization of increases and decreases in VOR gain</h2>
+  <p class="paper-authors">Kimpo RR, Boyden ES, Katoh A, Ke MC, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Motor learning must be capable of increasing or decreasing the amplitude of movements to meet the demands of the environment. One way to implement such opposite learned changes would be to store them with bidirectional plasticity mechanisms (i.e., long-term potentiation and depression at the same synapses). At the behavioral level, this scheme should result in similar patterns of stimulus generalization of increases and decreases in movement amplitude because the same synapses would be modified but in opposite directions. To test this idea, we quantitatively compared the stimulus generalization of learned increases and decreases in the gain (amplitude) of the vestibuloocular reflex (VOR) in mice and in monkeys. When examined across different sinusoidal frequencies of head rotation, decreases in VOR gain generalized more than increases in gain. This difference was apparent not only in the gain, but also the phase (timing) of the VOR. Furthermore, this difference held when animals were trained with high-frequency rotational stimuli, a manipulation that enhances frequency generalization. Our results suggest that increases and decreases in VOR gain are not exact inverses at the circuit level. At one or more sites, the plasticity mechanisms supporting decreases in VOR gain must be less synapse-specific, or affect neurons more broadly tuned for head rotation frequency, than the mechanisms supporting increases in gain.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1152/jn.00048.2005">Read in Journal of Neurophysiology</a> <a href="https://pubmed.ncbi.nlm.nih.gov/16033945/">PubMed</a></span><span class="paper-doi">doi:10.1152/jn.00048.2005 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-26" aria-label="Reversal of motor learning in the vestibulo-ocular reflex in the absence of visual input">
+  <header class="paper-head"><span class="paper-journal">Learning and Memory</span><span>2004 &middot; 11(5):559-65</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Reversal of motor learning in the vestibulo-ocular reflex in the absence of visual input</h2>
+  <p class="paper-authors">Cohen MR, Meissner GW, Schafer RJ, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Motor learning in the vestibulo-ocular reflex (VOR) and eyeblink conditioning use similar neural circuitry, and they may use similar cellular plasticity mechanisms. Classically conditioned eyeblink responses undergo extinction after prolonged exposure to the conditioned stimulus in the absence of the unconditioned stimulus. We investigated the possibility that a process similar to extinction may reverse learned changes in the VOR. We induced a learned alteration of the VOR response in rhesus monkeys using magnifying or miniaturizing goggles, which caused head movements to be accompanied by visual image motion. After learning, head movements in the absence of visual stimulation caused a loss of the learned eye movement response. When the learned gain was low, this reversal of learning occurred only when head movements were delivered, and not when the head was held stationary in the absence of visual input, suggesting that this reversal is mediated by an active, extinction-like process.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1101/lm.82304">Read in Learning and Memory</a> <a href="https://pubmed.ncbi.nlm.nih.gov/15466309/">PubMed</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3225865/">Free full text</a></span><span class="paper-doi">doi:10.1101/lm.82304 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="review" id="paper-27" aria-label="Cerebellum-dependent learning: the role of multiple plasticity mechanisms">
+  <header class="paper-head"><span class="paper-journal">Annual Reviews of Neuroscience</span><span>2004 &middot; 27:581-609</span></header>
+  <p class="paper-kind">Review</p>
+  <h2 class="paper-title">Cerebellum-dependent learning: the role of multiple plasticity mechanisms</h2>
+  <p class="paper-authors">Boyden ES, Katoh A, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>The cerebellum is an evolutionarily conserved structure critical for motor learning in vertebrates. The model that has influenced much of the work in the field for the past 30 years suggests that motor learning is mediated by a single plasticity mechanism in the cerebellum: long-term depression (LTD) of parallel fiber synapses onto Purkinje cells. However, recent studies of simple behaviors such as the vestibulo-ocular reflex (VOR) indicate that multiple plasticity mechanisms contribute to cerebellum-dependent learning. Multiple plasticity mechanisms may provide the flexibility required to store memories over different timescales, regulate the dynamics of movement, and allow bidirectional changes in movement amplitude. These plasticity mechanisms must act in combination with appropriate information-coding strategies to equip motor-learning systems with the ability to express learning in correct contexts. Studies of the patterns of generalization of motor learning in the VOR provide insight about the coding of information in neurons at sites of plasticity. These principles emerging from studies of the VOR are consistent with results concerning more complex behaviors and thus may reflect general principles of cerebellar function.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1146/annurev.neuro.27.070203.144238">Read in Annual Reviews of Neuroscience</a> <a href="https://pubmed.ncbi.nlm.nih.gov/15217344/">PubMed</a></span><span class="paper-doi">doi:10.1146/annurev.neuro.27.070203.144238 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="research" id="paper-28" aria-label="Active reversal of motor memories reveals rules governing memory encoding">
+  <header class="paper-head"><span class="paper-journal">Neuron</span><span>2003 &middot; 39(6):1031-42</span></header>
+  <p class="paper-kind">Research article</p>
+  <h2 class="paper-title">Active reversal of motor memories reveals rules governing memory encoding</h2>
+  <p class="paper-authors">Boyden ES, Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>Learning systems must be able to store memories reliably, yet be able to modify them when new learning is required. At the mechanistic level, new learning may either reverse the cellular events mediating the storage of old memories or mask the old memories with additional cellular changes that preserve the old cellular events in a latent form. Behavioral evidence about whether reversal or masking occurs in a particular circuit can constrain the cellular mechanisms used to store memories. Here we examine these constraints for a simple cerebellum-dependent learning task, motor learning in the vestibulo-ocular reflex (VOR). Learning can change the amplitude of the VOR in two opposite directions. Contrary to previous models about memory encoding by the cerebellum, our results indicate that these behavioral changes are implemented by different plasticity mechanisms, which reverse each other with unequal efficacy.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1016/s0896-6273(03)00562-2">Read in Neuron</a> <a href="https://pubmed.ncbi.nlm.nih.gov/12971901/">PubMed</a></span><span class="paper-doi">doi:10.1016/s0896-6273(03)00562-2 &middot; abstract via PubMed</span></footer>
+</article>
+<article class="paper" data-kind="review" id="paper-29" aria-label="Learning in the oculomotor system: from molecules to behavior">
+  <header class="paper-head"><span class="paper-journal">Current Opinion in Neurobiology</span><span>1998 &middot; 8(6):770-6</span></header>
+  <p class="paper-kind">Review</p>
+  <h2 class="paper-title">Learning in the oculomotor system: from molecules to behavior</h2>
+  <p class="paper-authors">Raymond JL</p>
+  <div class="paper-abstract"><h3>Abstract</h3><p>A combination of system-level and cellular-molecular approaches is moving studies of oculomotor learning rapidly toward the goal of linking synaptic plasticity at specific sites in oculomotor circuits with changes in the signal-processing functions of those circuits, and, ultimately, with changes in eye movement behavior. Recent studies of saccadic adaptation illustrate how careful behavioral analysis can provide constraints on the neural loci of plasticity. Studies of vestibulo-ocular adaptation are beginning to examine the molecular pathways contributing to this form of cerebellum-dependent learning.</p></div>
+  <footer class="paper-foot"><span class="paper-links"><a href="https://doi.org/10.1016/s0959-4388(98)80120-7">Read in Current Opinion in Neurobiology</a> <a href="https://pubmed.ncbi.nlm.nih.gov/9914237/">PubMed</a></span><span class="paper-doi">doi:10.1016/s0959-4388(98)80120-7 &middot; abstract via PubMed</span></footer>
+</article>
+  </div>
+  <div class="deck-nav" hidden>
+    <button type="button" class="flip" data-step="-1" aria-label="Previous paper">&larr; Previous</button>
+    <p class="deck-count" aria-live="polite"></p>
+    <button type="button" class="flip" data-step="1" aria-label="Next paper">Next &rarr;</button>
+  </div>
+  <p class="deck-hint">Use the arrow keys or swipe to flip. Abstracts and details come from PubMed, and from bioRxiv for the preprint. Each paper links to where it was published.</p>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div>
+      <p class="footer-lab">Raymond Lab</p>
+      <p>Fairchild Science Building, 2nd Floor<br>299 Campus Drive<br>Stanford, CA 94305-5125</p>
+    </div>
+    <div>
+      <p><a href="mailto:jenr@stanford.edu">jenr@stanford.edu</a></p>
+      <p><a href="https://visit.stanford.edu/plan/">Maps and directions</a></p>
+    </div>
+  </div>
+</footer>
+<div class="global-footer">
+  <div class="wrap">
+    <a class="global-logo" href="https://www.stanford.edu">Stanford University</a>
+    <ul>
+      <li><a href="https://www.stanford.edu">Stanford Home</a></li>
+      <li><a href="https://visit.stanford.edu/plan/">Maps &amp; Directions</a></li>
+      <li><a href="https://www.stanford.edu/search/">Search Stanford</a></li>
+      <li><a href="https://emergency.stanford.edu">Emergency Info</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://www.stanford.edu/site/terms/">Terms of Use</a></li>
+      <li><a href="https://www.stanford.edu/site/privacy/">Privacy</a></li>
+      <li><a href="https://uit.stanford.edu/security/copyright-infringement">Copyright</a></li>
+      <li><a href="https://adminguide.stanford.edu/chapter-1/subchapter-5/policy-1-5-4">Trademarks</a></li>
+      <li><a href="https://non-discrimination.stanford.edu/">Non-Discrimination</a></li>
+      <li><a href="https://www.stanford.edu/site/accessibility">Accessibility</a></li>
+    </ul>
+    <p>&copy; Stanford University, Stanford, California 94305.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var nav=document.querySelector('.deck-nav');
+  var count=nav.querySelector('.deck-count');
+  var prev=nav.querySelector('[data-step="-1"]'), next=nav.querySelector('[data-step="1"]');
+  var all=[].slice.call(deck.querySelectorAll('.paper'));
+  var view='stack', filter='all', cur=0;
+  function shown(){return all.filter(function(p){return !p.hidden;});}
+  function render(){
+    var list=shown();
+    if(cur>list.length-1)cur=list.length-1;
+    if(cur<0)cur=0;
+    deck.className='deck '+(view==='stack'?'is-stack':'is-grid');
+    nav.hidden=view!=='stack';
+    list.forEach(function(p,i){
+      var k=i-cur;
+      p.dataset.pos=k<0?'gone':(k>3?'far':String(k));
+      p.setAttribute('aria-hidden',view==='stack'&&k!==0?'true':'false');
+      [].forEach.call(p.querySelectorAll('a'),function(a){a.tabIndex=(view==='stack'&&k!==0)?-1:0;});
+    });
+    count.textContent=list.length?(cur+1)+' of '+list.length:'No papers';
+    prev.disabled=cur<=0; next.disabled=cur>=list.length-1;
+  }
+  function go(step){var n=shown().length;var c=cur+step;if(c<0||c>n-1)return;cur=c;render();}
+  function press(group,attr,val){[].forEach.call(document.querySelectorAll('['+attr+']'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val));});}
+  document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.view;press(0,'data-view',view);render();});});
+  document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){
+    filter=b.dataset.filter;press(0,'data-filter',filter);
+    all.forEach(function(p){var k=p.dataset.kind;p.hidden=!(filter==='all'||k===filter||(filter==='research'&&k==='preprint'));});
+    cur=0;render();});});
+  prev.addEventListener('click',function(){go(-1);});
+  next.addEventListener('click',function(){go(1);});
+  deck.addEventListener('click',function(e){
+    if(view!=='grid'||e.target.closest('a'))return;
+    var p=e.target.closest('.paper');if(!p)return;
+    cur=shown().indexOf(p);view='stack';press(0,'data-view','stack');render();
+    deck.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.addEventListener('keydown',function(e){
+    if(view!=='stack'||e.altKey||e.ctrlKey||e.metaKey)return;
+    var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+    if(e.key==='ArrowRight'){go(1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'){go(-1);e.preventDefault();}
+  });
+  var sx=null,sy=0,dx=0,top=null;
+  deck.addEventListener('pointerdown',function(e){
+    if(view!=='stack'||e.pointerType==='mouse'&&e.button!==0||e.target.closest('a,.paper-abstract'))return;
+    top=shown()[cur];if(!top||!top.contains(e.target))return;
+    sx=e.clientX;sy=e.clientY;dx=0;top.classList.add('dragging');
+  });
+  deck.addEventListener('pointermove',function(e){
+    if(sx===null)return;dx=e.clientX-sx;
+    if(Math.abs(e.clientY-sy)>Math.abs(dx)&&Math.abs(dx)<10)return;
+    top.style.transform='translateX('+dx+'px) rotate('+(dx/40)+'deg)';
+  });
+  function end(){
+    if(sx===null)return;top.classList.remove('dragging');top.style.transform='';
+    if(dx<-70)go(1);else if(dx>70)go(-1);
+    sx=null;top=null;
+  }
+  deck.addEventListener('pointerup',end);deck.addEventListener('pointercancel',end);
+  press(0,'data-view','stack');render();
+})();
+</script>
+</body>
+</html>

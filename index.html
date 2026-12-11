@@ -23,7 +23,7 @@
 .reflex-fig svg{display:block;width:100%;height:auto}
 .reflex-trace{margin-top:10px;border-top:1px solid var(--rule)}
 .reflex-fig figcaption .k{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin:0 5px 0 0}
-.k-head{border-color:var(--muted)}.k-eye{border-color:var(--cardinal);border-top-width:3px}.k-drum{border-color:#bdb6ab;border-top-style:dashed;margin-left:0}
+.reflex-fig figcaption .k-head{border-top-color:var(--muted)}.reflex-fig figcaption .k-eye{border-top-color:var(--cardinal);border-top-width:3px}.reflex-fig figcaption .k-drum{border-top-color:#bdb6ab;border-top-style:dashed}
 .reflex-fig figcaption .k-eye,.reflex-fig figcaption .k-drum{margin-left:10px}
 .reflex-pause{font:inherit;font-size:.85rem;background:none;border:1px solid var(--rule);border-radius:4px;padding:1px 8px;margin-left:6px;cursor:pointer;color:var(--ink)}
 @media (max-width:800px){.reflex-fig{max-width:380px}}
@@ -231,7 +231,7 @@
     drum.setAttribute('transform','rotate('+st.d.toFixed(2)+' 200 200)');
     gaze.setAttribute('transform','rotate('+(st.h+st.e).toFixed(2)+' 200 200)');
     eyes.setAttribute('transform','translate('+(st.e*0.12).toFixed(2)+' 0)');
-    dark.setAttribute('opacity',mode==='vor'?'0.82':'0');
+    dark.setAttribute('opacity',mode==='vor'?'0.72':'0');
     drum.setAttribute('opacity',mode==='vor'?'0.15':'1');
     trH.setAttribute('points',pts(tt,'h'));trE.setAttribute('points',pts(tt,'e'));trD.setAttribute('points',pts(tt,'d'));
     var g=(mode==='okr'?0.8:st.g).toFixed(2);if(g!==shown){gainEl.textContent=g;shown=g}

@@ -11,15 +11,15 @@
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
 <style>
-.hero{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px);display:flex;align-items:center;position:relative;padding:56px 0 88px}
+.hero{min-height:calc(100vh - 110px);min-height:calc(100svh - 110px);display:flex;align-items:center;position:relative;padding:48px 0 56px}
 .hero>.wrap{width:100%}
 .hero h1{font-size:clamp(2.3rem,4.4vw,3.4rem);line-height:1.12;letter-spacing:-.01em}
-.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.scroll-cue span{display:block;width:1px;height:34px;background:linear-gradient(var(--muted),transparent);transform-origin:top;animation:cue 2.4s ease-in-out infinite}
+.scroll-cue{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:22px;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.scroll-cue span{display:block;width:1px;height:34px;margin-left:2px;background:linear-gradient(var(--muted),transparent);transform-origin:top;animation:cue 2.4s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0);opacity:0}30%{opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .js .hero-text>*,.js .hero-figure{opacity:0;animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards}
-.js .hero-text>h1{animation-delay:.1s}.js .hero-text>.lede{animation-delay:.55s}.js .hero-figure{animation-delay:.85s}
+.js .hero-text>h1{animation-delay:.1s}.js .hero-text>.lede{animation-delay:.55s}.js .hero-figure{animation-delay:.85s}.js .hero-text>.scroll-cue{animation-delay:1.2s}
 .js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .reveal.in{opacity:1;transform:none}
 .js .stagger>*{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*110ms + 200ms)}
@@ -50,13 +50,13 @@
     <div class="hero-text">
       <h1>What are the algorithms the brain uses to learn?</h1>
       <p class="lede">A fundamental feature of our neural circuits is their plasticity, or ability to change. We study the learning rules that decide which synapses change with experience, and how those changes tune the brain's own performance.</p>
+      <a class="scroll-cue" href="#research-intro">Read on<span aria-hidden="true"></span></a>
     </div>
     <figure class="hero-figure">
       <span class="crop" role="img" aria-label="Fluorescence image of the mouse cerebellar flocculus" style="display:block;width:100%;aspect-ratio:1020/990;background:url(upload-53679f2a2501ddf7.svg) no-repeat 0.1351% 61.1438%/172.549% 357.8788%"></span>
       <figcaption>The cerebellar flocculus, where we study eye movement learning.</figcaption>
     </figure>
   </div>
-  <a class="scroll-cue" href="#research-intro">Read on<span aria-hidden="true"></span></a>
 </section>
 
 <section class="band reveal" id="research-intro">

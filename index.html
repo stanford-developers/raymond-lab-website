@@ -9,6 +9,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+.reflex-row{align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.seg button{font:inherit;font-size:.95rem;font-weight:600;background:#fff;color:var(--ink);border:0;border-left:1px solid var(--rule);padding:7px 14px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.reflex-note{min-height:5.2em;color:var(--muted);margin:14px 0 6px}
+.reflex-gain{display:flex;align-items:baseline;gap:10px;margin:0;border-top:1px solid var(--rule);padding-top:10px}
+.reflex-gain span{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.reflex-gain strong{font-family:var(--serif);font-size:1.6rem;color:var(--cardinal);font-variant-numeric:tabular-nums}
+.reflex-fig{margin:0;max-width:460px;justify-self:center;width:100%}
+.reflex-fig svg{display:block;width:100%;height:auto}
+.reflex-trace{margin-top:10px;border-top:1px solid var(--rule)}
+.reflex-fig figcaption .k{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin:0 5px 0 0}
+.k-head{border-color:var(--muted)}.k-eye{border-color:var(--cardinal);border-top-width:3px}.k-drum{border-color:#bdb6ab;border-top-style:dashed;margin-left:0}
+.reflex-fig figcaption .k-eye,.reflex-fig figcaption .k-drum{margin-left:10px}
+.reflex-pause{font:inherit;font-size:.85rem;background:none;border:1px solid var(--rule);border-radius:4px;padding:1px 8px;margin-left:6px;cursor:pointer;color:var(--ink)}
+@media (max-width:800px){.reflex-fig{max-width:380px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -37,6 +56,58 @@
     <figure class="hero-figure">
       <span class="crop" role="img" aria-label="Fluorescence image of the mouse cerebellar flocculus" style="display:block;width:100%;aspect-ratio:1020/990;background:url(upload-53679f2a2501ddf7.svg) no-repeat 0.1351% 61.1438%/172.549% 357.8788%"></span>
       <figcaption>The cerebellar flocculus, where we study eye movement learning.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band reflex" aria-labelledby="reflex-h">
+  <div class="wrap two-col reflex-row">
+    <div>
+      <h2 id="reflex-h">How a reflex learns</h2>
+      <p>Turn your head and your eyes turn the other way, so the world stays still. This is the vestibulo-ocular reflex, or VOR. In the lab a mouse sits on a turntable inside a striped drum. Pairing head turns with drum motion teaches its cerebellum to make that eye movement bigger or smaller.</p>
+      <div class="seg reflex-modes" role="group" aria-label="Show">
+        <button type="button" data-mode="vor" aria-pressed="true">VOR</button>
+        <button type="button" data-mode="okr" aria-pressed="false">OKR</button>
+        <button type="button" data-mode="up" aria-pressed="false">Train up</button>
+        <button type="button" data-mode="down" aria-pressed="false">Train down</button>
+      </div>
+      <p class="reflex-note" id="reflex-note" aria-live="polite"></p>
+      <p class="reflex-gain"><span>Eye movement gain</span> <strong id="reflex-gain">0.60</strong></p>
+    </div>
+    <figure class="reflex-fig">
+      <svg viewBox="0 0 400 400" role="img" aria-labelledby="reflex-t" id="reflex-svg">
+        <title id="reflex-t">Top view of a head-fixed mouse on a turntable inside a striped drum</title>
+        <rect width="400" height="400" fill="#fffdf8"/>
+        <circle id="rx-dark" cx="200" cy="200" r="198" fill="#1f1e1b" opacity="0"/>
+        <g id="rx-drum"><circle cx="200" cy="200" r="174" fill="none" stroke="#2e2d29" stroke-width="20" stroke-dasharray="15.18 15.18"/></g>
+        <circle cx="200" cy="200" r="184" fill="none" stroke="#d5d0c8"/>
+        <g id="rx-table">
+          <circle cx="200" cy="200" r="128" fill="#f7f5f2" stroke="#d5d0c8" stroke-width="2"/>
+          <g stroke="#bdb6ab" stroke-width="2" id="rx-ticks"></g>
+          <rect x="168" y="186" width="64" height="6" rx="2" fill="#5f574f"/>
+          <path d="M200 252 C204 270 222 276 220 300" fill="none" stroke="#c9a9a0" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="200" cy="222" rx="23" ry="33" fill="#a59d92"/>
+          <circle cx="186" cy="181" r="8.5" fill="#c9a9a0"/>
+          <circle cx="214" cy="181" r="8.5" fill="#c9a9a0"/>
+          <path d="M200 156 C214 160 219 178 216 194 L184 194 C181 178 186 160 200 156 Z" fill="#a59d92"/>
+          <circle cx="200" cy="157" r="2.2" fill="#c9a9a0"/>
+          <g id="rx-eyes" fill="#2e2d29">
+            <ellipse cx="189.5" cy="171" rx="2.4" ry="3.4"/>
+            <ellipse cx="210.5" cy="171" rx="2.4" ry="3.4"/>
+          </g>
+        </g>
+        <g id="rx-gaze">
+          <line x1="200" y1="160" x2="200" y2="36" stroke="#8c1515" stroke-width="2" stroke-dasharray="4 5"/>
+          <circle cx="200" cy="30" r="5" fill="#8c1515"/>
+        </g>
+      </svg>
+      <svg viewBox="0 0 400 96" class="reflex-trace" aria-hidden="true">
+        <line x1="0" y1="48" x2="400" y2="48" stroke="#d5d0c8"/>
+        <polyline id="rx-tr-drum" fill="none" stroke="#bdb6ab" stroke-width="2" stroke-dasharray="3 3"/>
+        <polyline id="rx-tr-head" fill="none" stroke="#5f574f" stroke-width="2"/>
+        <polyline id="rx-tr-eye" fill="none" stroke="#8c1515" stroke-width="2.5"/>
+      </svg>
+      <figcaption><span class="k k-head"></span>Head <span class="k k-eye"></span>Eye <span class="k k-drum"></span>Drum &middot; An illustration, not recorded data. <button type="button" class="reflex-pause" id="reflex-pause">Pause</button></figcaption>
     </figure>
   </div>
 </section>
@@ -120,5 +191,72 @@
     <p>&copy; Stanford University, Stanford, California 94305.</p>
   </div>
 </div>
+<script>
+(function(){
+  var svg=document.getElementById('reflex-svg');if(!svg)return;
+  var $=function(id){return document.getElementById(id)};
+  var table=$('rx-table'),drum=$('rx-drum'),gaze=$('rx-gaze'),dark=$('rx-dark'),eyes=$('rx-eyes');
+  var trH=$('rx-tr-head'),trE=$('rx-tr-eye'),trD=$('rx-tr-drum'),gainEl=$('rx-gain')||$('reflex-gain'),note=$('reflex-note'),pause=$('reflex-pause');
+  var ticks=$('rx-ticks'),s='';
+  for(var i=0;i<24;i++){var a=i*Math.PI/12;s+='<line x1="'+(200+116*Math.sin(a)).toFixed(1)+'" y1="'+(200-116*Math.cos(a)).toFixed(1)+'" x2="'+(200+126*Math.sin(a)).toFixed(1)+'" y2="'+(200-126*Math.cos(a)).toFixed(1)+'"/>'}
+  ticks.innerHTML=s;
+  var A=18,W=Math.PI,BASE=0.6,TRAIN=24;
+  var notes={
+    vor:'Lights off. The turntable turns the head, and the eyes turn the other way to hold gaze steady. Nothing visual helps here, so this is the reflex on its own.',
+    okr:'The head stays still while the striped drum turns. The eyes follow the stripes. This is the optokinetic reflex, or OKR.',
+    up:'The drum turns opposite to the head, so the eyes need a bigger movement to keep the stripes still. Over training the cerebellum turns the reflex up.',
+    down:'The drum turns with the head, so any eye movement now smears the image. Over training the cerebellum turns the reflex down.'
+  };
+  var mode='vor',t0=null,paused=false,last=0,shown=-1;
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function gainAt(tt){
+    if(mode==='up')return BASE+0.35*Math.min(tt/TRAIN,1);
+    if(mode==='down')return BASE-0.3*Math.min(tt/TRAIN,1);
+    return BASE;
+  }
+  function state(tt){
+    var s=Math.sin(W*tt),g=gainAt(tt),h=0,d=0,e=0;
+    if(mode==='vor'){h=A*s;e=-g*h}
+    else if(mode==='okr'){d=A*s;e=0.8*d}
+    else if(mode==='up'){h=A*s;d=-A*s;e=-g*h}
+    else {h=A*s;d=A*s;e=-g*h}
+    return {h:h,d:d,e:e,g:g};
+  }
+  function pts(tt,key){
+    var p=[];for(var x=0;x<=400;x+=5){var st=state(tt-(400-x)/100);p.push(x+','+(48-st[key]*1.6).toFixed(1))}return p.join(' ');
+  }
+  function draw(tt){
+    var st=state(tt);
+    table.setAttribute('transform','rotate('+st.h.toFixed(2)+' 200 200)');
+    drum.setAttribute('transform','rotate('+st.d.toFixed(2)+' 200 200)');
+    gaze.setAttribute('transform','rotate('+(st.h+st.e).toFixed(2)+' 200 200)');
+    eyes.setAttribute('transform','translate('+(st.e*0.12).toFixed(2)+' 0)');
+    dark.setAttribute('opacity',mode==='vor'?'0.82':'0');
+    drum.setAttribute('opacity',mode==='vor'?'0.15':'1');
+    trH.setAttribute('points',pts(tt,'h'));trE.setAttribute('points',pts(tt,'e'));trD.setAttribute('points',pts(tt,'d'));
+    var g=(mode==='okr'?0.8:st.g).toFixed(2);if(g!==shown){gainEl.textContent=g;shown=g}
+  }
+  function frame(now){
+    if(t0===null)t0=now;
+    var tt=(now-t0)/1000;
+    if((mode==='up'||mode==='down')&&tt>TRAIN+6){t0=now;tt=0}
+    draw(tt);last=tt;
+    if(!paused)requestAnimationFrame(frame);
+  }
+  function setMode(m){
+    mode=m;t0=null;shown=-1;note.textContent=notes[m];
+    var b=document.querySelectorAll('.reflex-modes button');
+    for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].getAttribute('data-mode')===m?'true':'false');
+    if(paused){draw(0.5)}
+  }
+  document.querySelector('.reflex-modes').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)setMode(b.getAttribute('data-mode'))});
+  pause.addEventListener('click',function(){
+    paused=!paused;pause.textContent=paused?'Play':'Pause';
+    if(!paused){t0=null;requestAnimationFrame(function(n){t0=n-last*1000;frame(n)})}
+  });
+  setMode('vor');
+  if(rm){paused=true;pause.textContent='Play';draw(0.5)}else{requestAnimationFrame(frame)}
+})();
+</script>
 </body>
 </html>
